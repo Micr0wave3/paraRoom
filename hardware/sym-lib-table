@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "paraRoom")(type "KiCad")(uri "${KIPRJMOD}/lib/paraRoom.kicad_sym")(options "")(descr "paraRoom project symbols"))
+)
