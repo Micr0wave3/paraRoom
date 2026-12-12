@@ -1,0 +1,72 @@
+Designator,Qty,Value,MPN,LCSC,Footprint,Kind,Unit USD,Fit,Notes
+C101,1,4.7nF,4.7nF 0603 X7R/X5R,,C_0603_1608Metric,passive,0.004,yes,
+"C102,C119,C129,C301,C302,C509,C512,C515,C518",9,2.2uF,2.2uF 0805 X7R/X5R,,C_0805_2012Metric,passive,0.010,yes,"AVDRV LDO cap (datasheet: 2.2uF to VSS2, nothing else); DAC output is VCOM-biased; AC couple; VCOM cap (datasheet: 2.2uF to VSS1, nothing else)"
+"C103,C108,C111,C114,C120,C123,C126,C132,C201,C202,C203,C204,C205,C206,C207,C208,C211,C212,C213,C214,C216,C217,C218,C222,C304,C306,C308,C407,C408,C418,C419,C501,C502,C505,C506,C601,C602",37,100nF,100nF 0603 X7R/X5R,,C_0603_1608Metric,passive,0.004,yes,VOCM floats to mid-supply internally; VREFH decoupling
+C104,1,470nF,470nF 0603 X7R/X5R,,C_0603_1608Metric,passive,0.004,yes,"Miller soft-start, ~80 ms ramp, ~0.1 A inrush"
+"C105,C106",2,1000uF 6.3V,1000uF 6.3V None X7R/X5R,,CP_Elec_8x10.5,passive,0.300,yes,
+"C107,C110,C113,C116,C125,C131,C209,C210,C215,C303,C305,C307,C410,C411,C421,C422",16,10uF,10uF 0805 X7R/X5R,,C_0805_2012Metric,passive,0.010,yes,AC coupling per AK4619 app circuit; VREFH decoupling
+"C109,C112,C121,C122,C127,C128,C219,C503,C504,C507,C508",11,1uF,1uF 0603 X7R/X5R,,C_0603_1608Metric,passive,0.004,yes,
+C115,1,22pF,22pF 0603 C0G,,C_0603_1608Metric,passive,0.006,yes,
+"C117,C118",2,22uF,22uF 0805 X7R/X5R,,C_0805_2012Metric,passive,0.010,yes,
+"C124,C130",2,220uF 6.3V,220uF 6.3V None X7R/X5R,,CP_Elec_6.3x5.8,passive,0.120,yes,
+"C220,C221",2,15pF,15pF 0603 C0G,,C_0603_1608Metric,passive,0.006,yes,
+C223,1,100nF,100nF 0603 X7R/X5R,,C_0603_1608Metric,passive,0.004,DNP,
+"C401,C402,C412,C413",4,470pF,470pF 0603 C0G,,C_0603_1608Metric,passive,0.006,yes,
+"C403,C404,C414,C415",4,10uF,10uF 1206 X7R/X5R,,C_1206_3216Metric,passive,0.030,yes,
+"C405,C406,C409,C416,C417,C420",6,1nF,1nF 0603 C0G,,C_0603_1608Metric,passive,0.006,yes,
+"C510,C511,C513,C514,C516,C517,C519,C520",8,100pF,100pF 0603 C0G,,C_0603_1608Metric,passive,0.006,yes,
+D101,1,SMAJ5.0A,SMAJ5.0A,,D_SMA,discrete,0.080,yes,
+D102,1,SS34,SS34,,D_SMA,discrete,0.050,yes,
+"D601,D603",2,1N4148W,1N4148W,,D_SOD-123,discrete,0.020,yes,
+"D602,D604",2,BZT52C12,BZT52C12,,D_SOD-123,discrete,0.020,yes,
+D605,1,LED CORR,green 0805 LED,,LED_0805_2012Metric,discrete,0.020,yes,
+D606,1,LED A,green 0805 LED,,LED_0805_2012Metric,discrete,0.020,yes,
+D607,1,LED B,green 0805 LED,,LED_0805_2012Metric,discrete,0.020,yes,
+F101,1,1.1A hold,1206L110THYR,,Fuse_1206_3216Metric,passive,0.100,yes,
+"FB101,FB102,FB103",3,220R@100MHz,BLM18PG221SN1D,,L_0603_1608Metric,passive,0.020,yes,
+J101,1,USB-C (USB2.0),TYPE-C-31-M-12,C165948,USB_C_Receptacle_HRO_TYPE-C-31-M-12,conn,0.150,yes,
+J201,1,xSYS2 (XTAG4),2x10 1.27mm header,,PinHeader_2x10_P1.27mm_Vertical,conn,0.500,yes,
+J202,1,SPARE GPIO,2x6 2.54mm header,,PinHeader_2x06_P2.54mm_Vertical,conn,0.150,yes,
+J401,1,IN L,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+J402,1,IN R,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+J501,1,OUT A L,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+J502,1,OUT A R,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+J503,1,OUT B L,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+J504,1,OUT B R,NMJ6HCD2,,Jack_6.35mm_Neutrik_NMJ6HCD2_Horizontal,conn,3.400,yes,
+"K501,K502,K503,K504",4,G6K-2F-Y 5V,G6K-2F-Y DC5,,Relay_DPDT_Omron_G6K-2F-Y,electromech,2.800,yes,
+L101,1,2.2uH,NR4018T2R2M,,L_Taiyo-Yuden_NR-40xx,passive,0.200,yes,
+Q101,1,AO3401A,AO3401A,,SOT-23,discrete,0.050,yes,
+"Q601,Q602",2,2N7002,2N7002,,SOT-23,discrete,0.030,yes,
+Q603,1,2N7002 (mute),2N7002,,SOT-23,discrete,0.030,yes,
+"R101,R102",2,5.1k,5.1k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+"R103,R108,R201",3,1M,1M 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+"R104,R601,R603,R607,R608,R609",6,1k,1k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,bleeder so VBUS falls fast on unplug (fast-mute sensing)
+R105,1,12k,12k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+R106,1,20k,20k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+"R107,R110,R301,R403,R404,R413,R414,R501,R508,R515,R522,R602,R604",13,100k,100k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,Vout = 0.6 V x (1 + 100k/200k) = 0.90 V; codec held in power-down until firmware releases it
+"R109,R203,R208,R405,R406,R415,R416,R502,R504,R505,R509,R511,R512,R516,R518,R519,R523,R525,R526,R605,R606",21,10k,10k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,RST_N has an internal pull-up; this one stiffens it against header noise; Rg; cold inverter Rf; cold inverter Rin; hot gain Rg
+R111,1,200k,200k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+R202,1,0,0 0603 1%,,R_0603_1608Metric,passive,0.002,yes,Rd drive-level resistor; 0R unless crystal is over-driven
+"R204,R205,R206",3,33,33 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+R207,1,0,0 0603 1%,,R_0603_1608Metric,passive,0.002,DNP,fit only with the oscillator; firmware then disables app-PLL output
+"R209,R210",2,2.2k,2.2k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+"R401,R402,R409,R410,R411,R412,R419,R420",8,47,47 0603 1%,,R_0603_1608Metric,passive,0.002,yes,
+"R407,R408,R417,R418",4,4.12k,4.12k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,Rf (alt 2.05k for +22 dBu clip)
+"R503,R510,R517,R524",4,14.3k,14.3k 0603 1%,,R_0603_1608Metric,passive,0.002,yes,hot gain Rf: 1 + 14.3k/10k = 2.43
+"R506,R507,R513,R514,R520,R521,R527,R528",8,100,100 0603 1%,,R_0603_1608Metric,passive,0.002,yes,build-out; build-out; makes a grounded cold leg safe
+SW601,1,Correction,B3S-1000,,SW_SPST_B3S-1000,electromech,0.300,yes,
+SW602,1,A/B,B3S-1000,,SW_SPST_B3S-1000,electromech,0.300,yes,
+U101,1,USBLC6-2SC6,USBLC6-2SC6,C7519,SOT-23-6,ic,0.120,yes,
+U102,1,APX809-40 (4.00V),APX809-40SAG-7,,SOT-23,ic,0.200,yes,
+U103,1,AP2112K-3.3,AP2112K-3.3TRG1,C51118,SOT-23-5,ic,0.120,yes,
+U104,1,AP2112K-1.8,AP2112K-1.8TRG1,,SOT-23-5,ic,0.120,yes,
+U105,1,TLV62569,TLV62569DBVR,,SOT-23-5,ic,0.450,yes,
+U106,1,LP5907-3.3,LP5907MFX-3.3/NOPB,,SOT-23-5,ic,0.350,yes,
+U107,1,TPS60403,TPS60403DBVR,,SOT-23-5,ic,0.800,yes,
+U201,1,XU316-1024-QF60B-C24,XU316-1024-QF60B-C24,,QFN-60-1EP_7x7mm_P0.4mm_XU316,ic,12.000,yes,
+U202,1,W25Q64JVSSIQ,W25Q64JVSSIQ,C179171,SOIC-8_5.3x5.3mm_P1.27mm,ic,0.600,yes,
+U301,1,AK4619VN,AK4619VN,C3034747,QFN-32-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_ThermalVias,ic,4.400,yes,
+"U401,U402",2,THS4521,THS4521ID,,SOIC-8_3.9x4.9mm_P1.27mm,ic,2.600,yes,
+"U501,U502",2,OPA1679,OPA1679IDR,,SOIC-14_3.9x8.7mm_P1.27mm,ic,2.400,yes,
+X201,1,24.576MHz (DNP),ASE-24.576MHZ-LC-T,,Oscillator_SMD_Abracon_ASE-4Pin_3.2x2.5mm,ic,0.000,DNP,
+Y201,1,24MHz,ABM8-24.000MHZ-10-1-U-T,,Crystal_SMD_3225-4Pin_3.2x2.5mm,passive,0.300,yes,

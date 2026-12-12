@@ -1,0 +1,4 @@
+numpy>=1.24
+sounddevice>=0.4.6     # measure, devices
+pyusb>=1.2.1           # info, state, set, upload, dump, firmware
+libusb-package>=1.0.26 # bundles libusb-1.0 for pyusb on Windows

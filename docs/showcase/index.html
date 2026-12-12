@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paraRoom room correction</title>
+<meta name="claude:search" content="A product showcase page for paraRoom, a DIY room-correction box for studio monitors built on an xcore.ai processor, with a 3D-printed charcoal case, a yellow input/output plate and cyan keys. It shows renders of the case and circuit board, a chart of the phase correction, the processor threads, the measure-design-upload workflow, specifications and the honest build status. It reads like a hardware product landing page or a crowdfunding project page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1b1c20;--panel:#25262c;--line:#3a3b43;--ink:#ecedef;--mute:#a9abb3;--yel:#f5d90a;--cy:#19e3ef;--dark:#15161a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--cy)}
+h1,h2,h3{font-family:"Chakra Petch","IBM Plex Sans",sans-serif;line-height:1.05;margin:0;font-weight:600}
+h1{font-size:clamp(44px,7vw,52px)}
+h2{font-size:clamp(28px,4vw,42px);max-width:22ch}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}
+code,pre{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+pre,.scroll{overflow-x:auto}
+.band{padding-block:clamp(36px,6vw,84px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:19px;color:var(--ink)}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:rgba(27,28,32,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:10px max(5vw,16px);max-width:none}
+nav b{font-family:"Chakra Petch",sans-serif;font-size:20px;letter-spacing:.02em;flex:none}
+nav b span{color:var(--yel)}
+nav .scroll{display:flex;gap:18px;white-space:nowrap}
+nav .scroll a{flex:none;color:var(--mute);text-decoration:none;font-size:15px;padding:12px 0}
+nav .scroll a:hover,nav .scroll a:focus-visible{color:var(--ink)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1 span{color:var(--yel)}
+.hero .tag{font-family:"Chakra Petch",sans-serif;font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:14px 0 18px;max-width:20ch}
+.hero figure{margin:0;position:relative}
+.hero figure img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(28px,4vw,48px)}
+.figs div{background:var(--bg);padding:16px 18px}
+.figs strong{display:block;font-family:"Chakra Petch",sans-serif;font-size:clamp(28px,3.4vw,40px);color:var(--cy);line-height:1.1}
+.figs span{font-size:14px;color:var(--mute);display:block;margin-top:4px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.hero figure{order:-1;max-width:min(100%,520px);margin-inline:auto}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* signal path */
+.path{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;margin-top:28px}
+.node{background:var(--panel);border:1px solid var(--line);padding:16px 18px;flex:1 1 180px}
+.node.box{border-color:var(--yel);background:#2b2a1f}
+.node b{display:block;font-family:"Chakra Petch",sans-serif;font-size:19px}
+.node small{color:var(--mute);font-size:14px;display:block;margin-top:4px}
+.arrow{align-self:center;color:var(--yel);font-size:26px;flex:none}
+.outs{display:grid;gap:10px;flex:1 1 200px}
+@media(max-width:700px){.arrow{transform:rotate(90deg);width:100%;text-align:center}}
+
+/* io */
+.io{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:center}
+.io ul,.list{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.io li,.list li{border-left:3px solid var(--line);padding-left:14px}
+.io li b,.list li b{color:var(--ink)}
+@media(max-width:860px){.io{grid-template-columns:minmax(0,1fr)}}
+
+/* phase */
+.phase{background:var(--dark)}
+.pgrid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(20px,4vw,48px);margin-top:28px;align-items:start}
+#chart{width:100%;height:340px;display:block}
+.stat{border-top:1px solid var(--line);padding:14px 0}
+.stat strong{font-family:"Chakra Petch",sans-serif;font-size:34px;line-height:1.1;display:block}
+.stat strong em{font-style:normal;color:var(--cy)}
+.stat span{color:var(--mute);font-size:15px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.modes div{background:var(--panel);padding:18px 20px}
+@media(max-width:860px){.pgrid,.modes{grid-template-columns:minmax(0,1fr)}}
+
+/* threads */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.tile{background:var(--panel);padding:18px 20px}
+.tile h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tile h3 small{font-family:"IBM Plex Sans",sans-serif;font-weight:400;font-size:14px;color:var(--mute)}
+.th{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.th em{font-style:normal;color:var(--mute);font-size:14px;display:block}
+.th>div:only-child{grid-column:1/-1}
+.bar{height:12px;background:#1b1c20;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--mute)}
+.th.hot b{color:var(--cy)}
+.th.hot .bar i{background:var(--cy)}
+.pipe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-size:15px}
+.pipe span{background:var(--panel);padding:8px 12px}
+.pipe span.c{color:var(--dark);background:var(--cy)}
+@media(max-width:760px){.tiles{grid-template-columns:minmax(0,1fr)}}
+
+/* workflow */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.step{background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.step h3{color:var(--yel)}
+.step p{font-size:15px;margin:0;color:var(--mute)}
+.cmd{margin-top:auto;background:var(--dark);border:1px solid var(--line)}
+.cmd pre{margin:0;padding:10px 12px;white-space:pre-wrap;word-break:break-word}
+.cmd button{all:unset;cursor:pointer;display:block;font-size:13px;color:var(--cy);padding:6px 12px;border-bottom:1px solid var(--line);min-height:20px}
+.cmd button:focus-visible{outline:2px solid var(--cy)}
+@media(max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+/* hardware */
+.hw{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:20px}
+.hw.rev{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.hw img{filter:drop-shadow(0 24px 30px rgba(0,0,0,.5))}
+@media(max-width:860px){.hw,.hw.rev{grid-template-columns:minmax(0,1fr)}.hw.rev figure{order:-1}}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+
+/* specs */
+table{width:100%;border-collapse:collapse;margin-top:24px}
+th,td{text-align:left;vertical-align:top;padding:11px 12px 11px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);width:28%}
+@media(max-width:600px){th{width:auto;display:block;border:0;padding-bottom:0}td{display:block;padding-top:2px}}
+
+/* status */
+.status{background:var(--yel);color:#17170f}
+.status h2{color:#17170f}
+.status p{color:#2b2a18}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.sgrid div{background:rgba(23,23,15,.08);padding:14px 16px;border-top:3px solid #17170f}
+.sgrid div.todo{border-top-style:dashed;background:transparent}
+.sgrid b{display:block;font-family:"Chakra Petch",sans-serif;font-size:18px}
+.sgrid span{font-size:15px;display:block;margin-top:2px}
+.sgrid small{display:block;font-size:13px;margin-top:6px;font-weight:600}
+@media(max-width:860px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<nav aria-label="Sections"><div class="wrap">
+  <b>para<span>Room</span></b>
+  <div class="scroll">
+    <a href="#path">How it fits</a><a href="#phase">Phase correction</a><a href="#inside">Inside</a><a href="#workflow">Workflow</a><a href="#hardware">Hardware</a><a href="#specs">Specs</a><a href="#status">Status</a>
+  </div>
+</div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>para<span>Room</span></h1>
+      <p class="tag">Room correction that lives in the box, between your interface and your monitors.</p>
+      <p class="lede">A small DIY processor for studio monitors. Measure the room once, and the corrected sound comes out of the box itself, from an xcore.ai chip, with no PC in the audio path. Two buttons switch between corrected and bypass, and between the desk and couch speaker pairs.</p>
+    </div>
+    <figure><img src="case.webp" width="1400" height="949" alt="The paraRoom case: a low charcoal box with an engraved PARAROOM logo, a hex vent grille, two cyan octagonal keys, three status lights and a yellow back panel"></figure>
+  </div>
+  <div class="figs">
+    <div><strong>4096</strong><span>taps of phase-correcting FIR per channel, on the vector unit</span></div>
+    <div><strong>2 in · 4 out</strong><span>balanced ¼″ TRS, two monitor pairs switched by relays</span></div>
+    <div><strong>20</strong><span>EQ filters per channel, plus delay, trim and preamp</span></div>
+    <div><strong>≈ $80</strong><span>in parts per unit, board share and printed case included</span></div>
+  </div>
+</div></header>
+
+<section class="band" id="path" style="background:var(--dark)"><div class="wrap">
+  <h2>It is an analog insert. The PC only sets it up.</h2>
+  <p class="mute" style="margin-top:14px">paraRoom is not a sound card. Line level goes in, corrected line level comes out at unity gain, and USB-C only carries power and settings. Unplug the PC and it keeps playing.</p>
+  <div class="path">
+    <div class="node"><b>Audio interface</b><small>e.g. Arturia MiniFuse 4, line outs 1/2 on TRS, up to +12 dBu</small></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="node box"><b>paraRoom</b><small>balanced in → AK4619 codec → xcore.ai DSP → codec → balanced drivers → relays</small></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="outs">
+      <div class="node"><b>Pair A · desk</b><small>e.g. Focal Alpha 50 Evo, its own correction profile</small></div>
+      <div class="node"><b>Pair B · couch</b><small>a second pair with its own profile; one pair plays at a time</small></div>
+    </div>
+  </div>
+
+  <div class="io" style="margin-top:clamp(40px,6vw,72px)">
+    <figure><img src="case-back.webp" width="1400" height="866" alt="The yellow back panel with six jack sockets labelled B-R, B-L, A-R, A-L, IN-R and IN-L, and the USB-C port on the side" loading="lazy"></figure>
+    <div>
+      <h3>Two buttons, three lights</h3>
+      <ul>
+        <li><b>Correction</b> switches between the correction and a level-matched bypass, with a 21 ms crossfade, so you hear the correction rather than a change in loudness.</li>
+        <li><b>A/B</b> moves to the other monitor pair. The current pair ramps down and its relays open before the other pair's close. Hold it for 1.5 s to mute.</li>
+        <li><b>Mutes itself</b> when USB power sags (a supervisor opens the relays in hardware) or when the PC goes to sleep.</li>
+        <li><b>Clip warning:</b> the Correction light flips for 150 ms when the output reaches digital full scale.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band phase" id="phase"><div class="wrap">
+  <h2>It corrects timing, not only level</h2>
+  <p class="mute" style="margin-top:14px">EQ fixes how loud each frequency is. A two-way speaker also delivers frequencies at slightly different times, most of all around its crossover. paraRoom can run a 4096-tap FIR filter per channel that lines them up again. Boxes in this price range don't offer this.</p>
+  <div class="pgrid">
+    <figure>
+      <svg id="chart" role="img" aria-label="Line chart of the crossover's delay against frequency, before and after the FIR. Before, the delay rises to 0.26 ms below 500 Hz and falls toward the treble; after, it stays flat near zero across the band."></svg>
+      <figcaption>Simulated two-way monitor with a 2.4 kHz crossover, measured in a room with reflections at 3, 7 and 12 ms. The curves show the crossover's share of the delay, alone and with the FIR designed from that in-room measurement.</figcaption>
+    </figure>
+    <div>
+      <div class="stat"><strong>266° → <em>0.2°</em></strong><span>phase error in the 100 Hz–10 kHz band, RMS</span></div>
+      <div class="stat"><strong><em>0.05</em> dB</strong><span>largest change in level the filter makes in band</span></div>
+      <div class="stat"><strong>−49 dB</strong><span>pre-ringing energy</span></div>
+      <div class="stat"><strong>10 ms</strong><span>added latency; the bypass path is delayed equally, so A/B comparisons stay time-aligned</span></div>
+    </div>
+  </div>
+  <div class="modes">
+    <div><h3>Excess phase</h3><p class="mute" style="margin:0">Straightens only what EQ cannot reach: the crossover and driver offsets. The safe default, at 10 ms.</p></div>
+    <div><h3>Linear phase</h3><p class="mute" style="margin:0">Also pulls the bass forward inside the band, so a kick's thump and click land together. In the simulation, the bass lag from 150 Hz to 2 kHz fell from 1.07 ms to 0.17 ms with 20 ms of latency.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="inside"><div class="wrap">
+  <h2>Ten threads on two tiles</h2>
+  <p class="mute" style="margin-top:14px">The XU316 runs at 600 MHz, with eight hardware threads on each of its two tiles. Tile 0 handles USB and the front panel. Tile 1 runs the audio, where each channel's FIR has a thread of its own on the vector unit, pipelined with the main DSP thread.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="pipe" aria-label="Per-frame pipeline">
+    <span>I2S in</span><span>pre: preamp, 20 biquads, bypass</span><span class="c">FIR L ‖ FIR R</span><span>post: trim, delay, crossfade, mute</span><span>I2S out</span>
+  </div>
+  <p class="small" style="margin-top:14px">Bars: a FIR worker needs about 600 of the 2 500 instructions each tile-1 thread gets per 20.8 µs frame, an estimate. The limit on taps is RAM, not CPU: about 170 KB of tile 1's 512 KB. <code>pararoom meter</code> reads the real load of the DSP and both FIR threads from the box. The pipeline adds 3 samples (62.5 µs).</p>
+</div></section>
+
+<section class="band" id="workflow" style="background:var(--dark)"><div class="wrap">
+  <h2>Measure, design, upload, listen</h2>
+  <p class="mute" style="margin-top:14px">A Python tool does the acoustics with your measurement mic: a 6 s sweep through each speaker at three positions around the seat, then a correction designed from their average.</p>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band" id="hardware"><div class="wrap">
+  <h2>A four-layer board in a printed case</h2>
+  <div class="hw">
+    <figure><img src="pcb.webp" width="1600" height="1150" alt="Rendered circuit board: six black jacks along the back edge, four white relays, the codec and xcore chips, two buttons and two large capacitors at the front" loading="lazy"><figcaption>The routed board, 120 × 95 mm: 1 855 tracks, 384 vias, 232 parts.</figcaption></figure>
+    <div>
+      <ul class="list">
+        <li><b>xcore.ai XU316</b> at 600 MHz: two tiles, 512 KB of RAM each, a vector unit for the FIR.</li>
+        <li><b>AK4619VN codec</b> at 48 kHz. A THS4521 differential amplifier feeds each input. OPA1679 balanced drivers serve the outputs, at +16 dBu for full scale.</li>
+        <li><b>G6K signal relays</b> switch each output, and stay open whenever the board is unpowered.</li>
+        <li><b>USB-C bus power</b> with a soft start (about 0.1 A inrush) and a VBUS supervisor that opens the relays directly.</li>
+        <li>Every SMD part sits inside a 100 × 100 mm zone for <b>home hot-plate reflow</b>; passives are 0603 or larger.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="hw rev" style="margin-top:clamp(36px,5vw,64px)">
+    <div>
+      <h3>Printed, bolted, no glue</h3>
+      <p class="mute">Base, lid and back panel in PETG, plus two keys and three light pipes. Four M3 × 10 hex bolts go up through the base and the board into heat-set inserts in the lid, so the board is the structural middle. The jack nuts clamp the back panel. Every part is a STEP file, generated by script and checked for collisions against the board.</p>
+      <p class="small">Outside 126 × 101.5 × 27.5 mm.</p>
+    </div>
+    <figure><img src="case-open.webp" width="1400" height="949" alt="The board sitting in the case base with the lid off: yellow back panel behind the jacks, cyan key plungers over the buttons and white light pipes over the LEDs" loading="lazy"></figure>
+  </div>
+</div></section>
+
+<section class="band" id="specs" style="background:var(--dark)"><div class="wrap">
+  <h2>Specifications</h2>
+  <div class="scroll"><table><tbody id="spec"></tbody></table></div>
+</div></section>
+
+<section class="band status" id="status"><div class="wrap">
+  <h2>Designed and simulated, not yet built</h2>
+  <p style="margin-top:14px">This is an open design at the end of its desk phase. The numbers above come from simulation and from software tests on a PC, not from a built unit.</p>
+  <div class="sgrid" id="sgrid"></div>
+</div></section>
+
+<footer><div class="wrap">paraRoom · a DIY xcore.ai room-correction processor · schematic, board, case, firmware and PC tools are generated from the scripts in this project.</div></footer>
+
+<script>
+{
+const D = {"f":[100.0,105.5,111.4,117.5,124.0,130.9,138.1,145.7,153.8,162.3,171.2,180.7,190.7,201.2,212.4,224.1,236.5,249.5,263.3,277.9,293.2,309.5,326.6,344.6,363.6,383.7,404.9,427.3,450.9,475.9,502.2,529.9,559.2,590.1,622.7,657.1,693.5,731.8,772.2,814.9,859.9,907.5,957.6,1010.5,1066.4,1125.3,1187.5,1253.1,1322.4,1395.5,1472.6,1554.0,1639.8,1730.5,1826.1,1927.0,2033.5,2145.9,2264.5,2389.6,2521.7,2661.1,2808.1,2963.3,3127.1,3299.9,3482.3,3674.7,3877.8,4092.1,4318.3,4556.9,4808.8,5074.5,5355.0,5650.9,5963.2,6292.8,6640.5,7007.5,7394.8,7803.5,8234.7,8689.8,9170.1,9676.9,10211.7,10776.0,11371.5,12000.0],"before":[0.2626,0.2626,0.2625,0.2625,0.2624,0.2623,0.2622,0.2621,0.262,0.2619,0.2618,0.2616,0.2615,0.2613,0.2611,0.2609,0.2606,0.2604,0.2601,0.2597,0.2594,0.2589,0.2585,0.258,0.2574,0.2568,0.2561,0.2553,0.2545,0.2535,0.2525,0.2513,0.2501,0.2487,0.2471,0.2454,0.2436,0.2415,0.2393,0.2369,0.2342,0.2314,0.2283,0.2249,0.2212,0.2173,0.2131,0.2086,0.2039,0.1988,0.1935,0.1878,0.1819,0.1758,0.1695,0.1629,0.1562,0.1494,0.1425,0.1355,0.1285,0.1215,0.1146,0.1077,0.1011,0.0946,0.0883,0.0822,0.0763,0.0708,0.0655,0.0605,0.0558,0.0514,0.0472,0.0434,0.0398,0.0365,0.0334,0.0306,0.028,0.0256,0.0235,0.0215,0.0197,0.018,0.0166,0.0152,0.014,0.0134],"after":[-0.0902,-0.0837,-0.0794,-0.0764,-0.0645,-0.0519,-0.0383,-0.0258,-0.0152,-0.0043,0.0066,0.0146,0.0182,0.0181,0.0145,0.0138,0.0025,0.0037,0.0086,0.0021,0.0096,0.0123,0.0135,0.0133,0.0162,0.0209,0.0169,0.0086,0.0143,0.0266,0.0211,0.0065,0.0115,0.0269,0.0222,0.006,0.0087,0.0261,0.0242,0.0084,0.0074,0.024,0.0263,0.0108,0.0071,0.0207,0.0258,0.0119,0.0066,0.0178,0.0251,0.0138,0.0071,0.0157,0.0238,0.0157,0.0085,0.0145,0.0222,0.0168,0.0095,0.0137,0.0218,0.0186,0.0098,0.0124,0.0209,0.0175,0.0125,0.0197,0.0178,0.0119,0.0147,0.0197,0.0179,0.0138,0.015,0.0181,0.0176,0.0152,0.0153,0.0166,0.0167,0.0157,0.0159,0.0137,-0.0121,-0.057,-0.0873,-0.0965]};
+
+const TILES = [
+  {name: "Tile 0", note: "USB and control", rows: [
+    ["XUD", "USB 2.0 High Speed PHY"], ["EP0", "settings, profiles, meters"], ["SOF monitor", "mutes when the host sleeps"],
+    ["I2C master", "codec setup"], ["Control", "buttons, LEDs, relays, flash"]]},
+  {name: "Tile 1", note: "audio", rows: [
+    ["I2S master", "MCLK from the app PLL"], ["I2S handler", "frame hand-off"],
+    ["DSP", "biquads, mix, meters"], ["FIR L", "4096 taps, VPU", 24, 1], ["FIR R", "4096 taps, VPU", 24, 1]]}
+];
+document.getElementById("tiles").innerHTML = TILES.map(t =>
+  `<div class="tile"><h3>${t.name}<small>${t.note}</small></h3>` +
+  t.rows.map(r => `<div class="th${r[3] ? " hot" : ""}"><div><b>${r[0]}</b><em>${r[1]}</em></div>` +
+    (r[2] ? `<div class="bar" title="about ${r[2]}% of a frame"><i style="width:${r[2]}%"></i></div>` : "") + `</div>`).join("") +
+  `</div>`).join("");
+
+const STEPS = [
+  ["Measure", "Sweeps each speaker of pair A through the box in measurement mode, at three mic positions.", "python -m pararoom measure --pair A --device MiniFuse --mic 1 --positions 3 -o pairA.npz"],
+  ["Design", "Up to 10 cuts and gentle boosts per channel from 20 to 500 Hz, L/R level and time alignment, and optionally the phase FIR.", "python -m pararoom design --a pairA.npz -o room.prm --phase excess"],
+  ["Upload", "The box checks the file with the same rules as the PC, stores it in flash and switches to it without a click.", "python -m pararoom upload room.prm"],
+  ["Listen", "Live levels, clips and thread load, then a blind ABX test: 12 right out of 16 means you can hear it.", "python -m pararoom meter\npython -m pararoom abx --trials 16"]
+];
+document.getElementById("steps").innerHTML = STEPS.map((s, i) =>
+  `<div class="step"><h3>${s[0]}</h3><p>${s[1]}</p><div class="cmd"><button type="button" data-i="${i}">Copy</button><pre><code>${s[2]}</code></pre></div></div>`).join("");
+document.getElementById("steps").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  const done = t => { b.textContent = t; setTimeout(() => { b.textContent = "Copy"; }, 1600); };
+  try {
+    navigator.clipboard.writeText(STEPS[+b.dataset.i][2]).then(() => done("Copied"), () => done("Select the text to copy"));
+  } catch (err) { done("Select the text to copy"); }
+});
+
+const SPEC = [
+  ["Inputs", "2 × balanced ¼″ TRS line, clip at +16 dBu (one resistor pair per channel moves it to about +22 dBu)"],
+  ["Outputs", "4 × balanced ¼″ TRS line: pair A or pair B, relay-switched, +16 dBu at full scale, 100 Ω build-out"],
+  ["Gain", "Unity through the box: 0 dBFS inside equals +16 dBu at both ends"],
+  ["Conversion", "AK4619VN codec, 48 kHz"],
+  ["Processor", "XMOS xcore.ai XU316, 600 MHz, 2 tiles × 8 threads, vector unit"],
+  ["EQ per channel", "Preamp, up to 20 biquads (Q2.30, 64-bit accumulation), trim, delay up to 20 ms; 24 dB internal headroom; 120 dB SNR against a double-precision reference"],
+  ["Phase correction", "Optional FIR, up to 4096 taps per channel, 10 ms latency by default, bypass delayed to match"],
+  ["Switching", "21 ms crossfade for Correction; 5.3 ms mute ramps around pair, profile and mode changes"],
+  ["Profiles", "One per monitor pair, stored in two alternating flash slots so a power cut mid-save keeps the last one"],
+  ["Control", "USB-C vendor requests, WinUSB bound automatically (no driver); Python command-line tool"],
+  ["Power", "USB-C bus power, 500 mA port"],
+  ["Board", "4 layers, 120 × 95 mm, 232 parts, hand-reflowable"],
+  ["Case", "3D-printed PETG, 126 × 101.5 × 27.5 mm, 4 × M3 hex bolts into heat-set inserts"]
+];
+document.getElementById("spec").innerHTML = SPEC.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join("");
+
+const STATUS = [
+  ["Schematic", "Generated from a script, electrical rule check clean", "done"],
+  ["Circuit board", "Routed, 0 design-rule errors; 6 short connections at the processor still to route by hand", "nearly"],
+  ["Case", "STEP files with no collisions against the board", "done"],
+  ["Firmware core", "116 checks pass on a PC; the FIR matches a model of the vector unit bit for bit", "done"],
+  ["Firmware on the chip", "Written against the XMOS libraries, not yet compiled", "todo"],
+  ["PC tools", "40 tests pass on simulated rooms and speakers", "done"],
+  ["First boards", "Not ordered yet", "todo"],
+  ["Real-room test", "Waiting for hardware", "todo"],
+  ["Parts cost", "About $80 per unit, from the bill of materials", "done"]
+];
+const LABEL = {done: "Done", nearly: "Nearly", todo: "Next"};
+document.getElementById("sgrid").innerHTML = STATUS.map(s =>
+  `<div class="${s[2] === "todo" ? "todo" : ""}"><b>${s[0]}</b><span>${s[1]}</span><small>${LABEL[s[2]]}</small></div>`).join("");
+
+const svg = document.getElementById("chart");
+const NS = "http://www.w3.org/2000/svg";
+const pts = D.f.map((f, i) => [f, D.before[i], D.after[i]]).filter(p => p[0] >= 150 && p[0] <= 10000);
+function draw() {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 340;
+  const m = {l: 52, r: 30, t: 16, b: 38};
+  const lx = Math.log10(150), hx = Math.log10(10000), y0 = -0.05, y1 = 0.3;
+  const X = f => m.l + (Math.log10(f) - lx) / (hx - lx) * (W - m.l - m.r);
+  const Y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+  let s = "";
+  for (const v of [0, 0.1, 0.2, 0.3]) {
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3a3b43" stroke-width="1"/>`;
+    s += `<text x="${m.l - 8}" y="${Y(v) + 4}" fill="#a9abb3" font-size="13" text-anchor="end">${v === 0 ? "0" : v.toFixed(1)}</text>`;
+  }
+  const ticks = W < 480 ? [200, 1000, 5000] : [200, 500, 1000, 2000, 5000, 10000];
+  for (const f of ticks) {
+    s += `<text x="${X(f)}" y="${H - m.b + 20}" fill="#a9abb3" font-size="13" text-anchor="middle">${f >= 1000 ? f / 1000 + " kHz" : f + " Hz"}</text>`;
+  }
+  s += `<text x="12" y="${(H - m.b + m.t) / 2}" fill="#a9abb3" font-size="13" text-anchor="middle" transform="rotate(-90 12 ${(H - m.b + m.t) / 2})">delay, ms</text>`;
+  const line = k => pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[k]).toFixed(1)).join("");
+  s += `<path d="${line(1)}" fill="none" stroke="#f5d90a" stroke-width="3"/>`;
+  s += `<path d="${line(2)}" fill="none" stroke="#19e3ef" stroke-width="3"/>`;
+  const lb = pts.find(p => p[0] >= 320);
+  s += `<text x="${X(lb[0])}" y="${Y(lb[1]) - 12}" fill="#f5d90a" font-size="14" font-weight="600">Speaker alone</text>`;
+  const la = pts.find(p => p[0] >= (W < 480 ? 600 : 1500));
+  s += `<text x="${X(la[0])}" y="${Y(0.075)}" fill="#19e3ef" font-size="14" font-weight="600">With paraRoom's FIR</text>`;
+  svg.innerHTML = s;
+}
+const ro = new ResizeObserver(draw);
+ro.observe(svg);
+draw();
+}
+</script>
+</body>
+</html>
