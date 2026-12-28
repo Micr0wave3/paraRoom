@@ -4,7 +4,7 @@
 - **Status:** Approved by owner, 2026-12-10
 - **Covers:** Schematic and PCB layout for the paraRoom board. Firmware and measurement software are separate projects that come after this one. Section 9 lists what they need from the board.
 
-Items marked **(owner)** were decided by the project owner. Items marked **(Claude's call)** are engineering proposals the owner can still overturn. Section 12 collects them in one list.
+Items marked **(owner)** were decided by the project owner. Items marked **(design proposal)** are engineering proposals the owner can still overturn. Section 12 collects them in one list.
 
 ---
 
@@ -35,7 +35,7 @@ paraRoom is a DIY room-correction box. It sits between an audio interface and st
 **Non-goals (v1 board)**
 - **No microphone input.** The measurement mic plugs into the MiniFuse 4, which supplies phantom power and the preamp **(owner)**.
 - No optical/S/PDIF or other extra inputs. TV audio comes through the PC **(owner)**.
-- No volume knob. Volume is set on the PC or the MiniFuse **(Claude's call, owner did not object)**.
+- No volume knob. Volume is set on the PC or the MiniFuse **(design proposal, owner did not object)**.
 - No relay bypass and no power-off pass-through **(owner)**.
 - No playing both pairs at once **(owner)**.
 - No display and no remote-control receiver. A spare GPIO header leaves room to add them later.
@@ -52,7 +52,7 @@ paraRoom is a DIY room-correction box. It sits between an audio interface and st
 2. **Comparing:** pressing Correction toggles between corrected and level-matched digital bypass, with no click or gap.
 3. **Switching pairs:** pressing A/B mutes the current pair, loads the other pair's filters and unmutes the other pair.
 4. **Calibration (firmware/software projects, not this board):** the mic sits at the pair's listening spot and plugs into the MiniFuse 4. Either a PC program plays the sweep, records it, computes filters and uploads them over USB, or paraRoom plays the sweep itself and records the mic, which the MiniFuse routes back into paraRoom's inputs via direct monitoring. The board supports both without changes.
-5. **Settings** (selected pair, correction on/off) survive power cycles **(Claude's call)**.
+5. **Settings** (selected pair, correction on/off) survive power cycles **(design proposal)**.
 
 ## 4. Approaches considered (analog/digital conversion)
 
@@ -87,7 +87,7 @@ Everything except the converter chips is common to all options: xcore, power, US
           └──────────────────────────────────────────────────────────┘
 ```
 
-## 6. Signal levels and gain structure (Claude's call)
+## 6. Signal levels and gain structure (design proposal)
 
 - **Reference:** 0 dBFS inside paraRoom = **+16 dBu** at the inputs and at the outputs. Digital bypass at 0 dB therefore gives **unity gain** through the box.
 - **Input clip point +16 dBu:** 4 dB above the MiniFuse 4's +12 dBu maximum. The input network is laid out so that changing one resistor pair per channel moves the clip point to about +22 dBu, for a hotter interface later. Builder: provide those alternate values in the BOM notes.
@@ -113,8 +113,8 @@ Everything except the converter chips is common to all options: xcore, power, US
 - 4 DPDT signal relays with 5 V coils, ≤ 150 mW each (e.g. Omron G6K, Panasonic TQ2 or Hongfa HFD4 class). Each relay switches the hot and cold legs of one output channel. Contacts are **open when the coil is de-energized**, so the default state is muted.
 - Pair A's two relays share one drive and pair B's two share another. Each drive is a logic-level N-MOSFET (SOT-23) with a flyback diode, controlled by an xcore GPIO.
 - **Power-up:** relays stay open until firmware has booted, configured the codec and waited for rails and DAC outputs to settle (~0.5–1 s).
-- **Power-down/unplug: hardware fast mute (Claude's call).** The relay coils share 5V_SYS with the analog rails, so the bulk capacitance would keep the relays closed while the op-amp rails collapse. To prevent that, raw VBUS is sensed **ahead of** the 5V_SYS bulk capacitance, which is isolated from it by a Schottky or ideal diode. A voltage supervisor/comparator watching raw VBUS (trip ≈ 4.2 V) **directly gates both relay drivers in hardware**, ANDed with the firmware GPIO. When VBUS drops, the relays open within their drop-out time (2–4 ms), without waiting for firmware, while 5V_SYS is still holding the analog rails up. Builder: size the 5V_SYS hold-up to exceed the relay release time with margin. The supervisor output also goes to a GPIO so firmware knows.
-- **Assumed power source: the PC's USB port (Claude's call; the owner hasn't said).** The hardware fast mute works the same on a phone charger, but on a charger paraRoom cannot see the PC shutting down.
+- **Power-down/unplug: hardware fast mute (design proposal).** The relay coils share 5V_SYS with the analog rails, so the bulk capacitance would keep the relays closed while the op-amp rails collapse. To prevent that, raw VBUS is sensed **ahead of** the 5V_SYS bulk capacitance, which is isolated from it by a Schottky or ideal diode. A voltage supervisor/comparator watching raw VBUS (trip ≈ 4.2 V) **directly gates both relay drivers in hardware**, ANDed with the firmware GPIO. When VBUS drops, the relays open within their drop-out time (2–4 ms), without waiting for firmware, while 5V_SYS is still holding the analog rails up. Builder: size the 5V_SYS hold-up to exceed the relay release time with margin. The supervisor output also goes to a GPIO so firmware knows.
+- **Assumed power source: the PC's USB port (design proposal; the owner hasn't said).** The hardware fast mute works the same on a phone charger, but on a charger paraRoom cannot see the PC shutting down.
 - **PC shutdown/suspend:** firmware also mutes when the USB host suspends or disconnects (Section 9). When the PC shuts down, it stops talking to paraRoom before its USB power drops, so paraRoom mutes first.
 - Optional ~10 kΩ resistors from each jack-side leg to ground keep a muted monitor input from floating. Builder's call.
 
@@ -133,7 +133,7 @@ Everything except the converter chips is common to all options: xcore, power, US
 - Data: ADC1 → xcore (1 line), and xcore → DAC1 and DAC2 (I2S, 2 lines, or TDM on 1 line). Builder picks I2S or TDM to suit pin mapping.
 - Control: I2C (SCL/SDA with pull-ups) and PDN from a GPIO.
 - ADC2 is unused. Terminate its inputs as the datasheet specifies.
-- **Sample rate 48 kHz (Claude's call).** paraRoom connects to the interface by analog, so its rate is independent of the interface's.
+- **Sample rate 48 kHz (design proposal).** paraRoom connects to the interface by analog, so its rate is independent of the interface's.
 
 ### 7.3 USB
 - **USB-C receptacle, USB 2.0 only**. Prefer through-hole shell legs for mechanical strength. CC1/CC2 each get 5.1 kΩ to ground, making the board a sink. Tie both D+/D− pairs at the receptacle.
@@ -141,7 +141,7 @@ Everything except the converter chips is common to all options: xcore, power, US
 - Bus-powered, high-speed device.
 - Connector shell to GND through 1 MΩ ∥ 4.7 nF.
 
-### 7.4 Power tree (Claude's call)
+### 7.4 Power tree (design proposal)
 All power comes from USB VBUS (5 V nominal, 4.4–5.25 V range).
 
 | Rail | Source | Feeds | Notes |
@@ -165,11 +165,11 @@ All power comes from USB VBUS (5 V nominal, 4.4–5.25 V range).
 - Firmware owns long-press or combination behaviour (Section 9).
 
 ### 7.6 GPIO budget (approximate)
-QSPI 6 (fixed) · MCLK 1 (X1D11) · BICK, LRCK 2 · ADC data 1 · DAC data 1–2 · I2C 2 · codec PDN 1 · buttons 2 · LEDs 3 · relay drives 2 · VBUS sense 1. **≈ 22–23 of 34.** The builder maps pins using XMOS's QF60A/B port-map spreadsheet: I2S clocks and data on 1-bit ports on the tile that runs I2S, and nothing on ports the USB PHY takes. **Unused GPIO, plus 3V3_D and GND, go to a 0.1" spare header (Claude's call)**, for later additions such as an IR receiver or display.
+QSPI 6 (fixed) · MCLK 1 (X1D11) · BICK, LRCK 2 · ADC data 1 · DAC data 1–2 · I2C 2 · codec PDN 1 · buttons 2 · LEDs 3 · relay drives 2 · VBUS sense 1. **≈ 22–23 of 34.** The builder maps pins using XMOS's QF60A/B port-map spreadsheet: I2S clocks and data on 1-bit ports on the tile that runs I2S, and nothing on ports the USB PHY takes. **Unused GPIO, plus 3V3_D and GND, go to a 0.1" spare header (design proposal)**, for later additions such as an IR receiver or display.
 
 ## 8. Physical design
 
-- **4-layer, 1.6 mm (Claude's call):** L1 components/signals, L2 solid GND, L3 power, L4 signals. **All SMD parts on the top side** for one-pass reflow. Jacks, the USB-C shell legs, headers and any through-hole parts are hand-soldered.
+- **4-layer, 1.6 mm (design proposal):** L1 components/signals, L2 solid GND, L3 power, L4 signals. **All SMD parts on the top side** for one-pass reflow. Jacks, the USB-C shell legs, headers and any through-hole parts are hand-soldered.
 - **Back edge:** IN L, IN R, OUT A L, OUT A R, OUT B L, OUT B R (6× 1/4" TRS), plus USB-C. Use **PCB-mount TRS jacks with a threaded bushing and nut** so they bolt to the printed back panel and take the plug forces, not the solder joints. Target about $2 or less per jack.
 - **Front edge:** Correction button + LED, A/B button + A/B LEDs.
 - **Size:** set by the jack row. Target ≤ ~150 × 100 mm, with all SMD parts inside a ≤ 100 × 100 mm zone (Section 8.1). 4× M3 mounting holes.
@@ -179,8 +179,8 @@ QSPI 6 (fixed) · MCLK 1 (X1D11) · BICK, LRCK 2 · ADC data 1 · DAC data 1–2
 
 ### 8.1 Assembly constraints (owner)
 - **The owner reflows on a hot plate (owner)**, with no hot air or microscope mentioned. Plate size is not known.
-- **All SMD parts fit inside a ≤ 100 × 100 mm zone (Claude's call)**, so they sit fully on a typical hobby hot plate. The through-hole jack row along the back edge may hang over the plate, since it is hand-soldered after reflow. The extra overhanging copper slows heating, so the reflow notes give a longer preheat. If the owner's plate turns out smaller than 100 × 100 mm, the board layout is revisited.
-- **XU316 footprint tuned for hot-plate reflow (Claude's call):** windowpane paste apertures on the paddles to stop the chip floating, and pins extended slightly beyond the package so an iron with flux can clear bridges. With no hot air, a misplaced XU316 can't easily be reworked, so "factory places only the XU316" remains the fallback.
+- **All SMD parts fit inside a ≤ 100 × 100 mm zone (design proposal)**, so they sit fully on a typical hobby hot plate. The through-hole jack row along the back edge may hang over the plate, since it is hand-soldered after reflow. The extra overhanging copper slows heating, so the reflow notes give a longer preheat. If the owner's plate turns out smaller than 100 × 100 mm, the board layout is revisited.
+- **XU316 footprint tuned for hot-plate reflow (design proposal):** windowpane paste apertures on the paddles to stop the chip floating, and pins extended slightly beyond the package so an iron with flux can clear bridges. With no hot air, a misplaced XU316 can't easily be reworked, so "factory places only the XU316" remains the fallback.
 - Passives **0603 minimum** (0805 preferred where space allows). No 0402.
 - ICs **≥ 0.5 mm pitch**, except the XU316 (0.4 mm, unavoidable). No BGA, no WLCSP. Exposed-pad QFN/SON parts are fine.
 - Stencil ordered with the PCB.
@@ -219,13 +219,13 @@ QSPI 6 (fixed) · MCLK 1 (X1D11) · BICK, LRCK 2 · ADC data 1 · DAC data 1–2
 The first build costs more out of pocket, because of the full PCB batch, stencil, shipping and minimum quantities: likely $150–200 in total. The builder produces a priced BOM, and the board is not ordered until that BOM is ≤ $100 per unit.
 
 ## 11. Fab, sourcing and verification of the design files
-- **Fab: JLCPCB (Claude's call)**, using its standard impedance-controlled 4-layer stack-up for the 90 Ω USB pair. Its 4-layer design rules go into KiCad DRC **before** routing starts. The XU316 fan-out needs roughly 0.1 mm track/space and small vias. Builder: check whether plugged or filled via-in-pad is available and affordable for 4-layer. If not, fan the paddles out without via-in-pad.
-- **Prices for the $100 check: LCSC (Claude's call)**, which pairs with JLCPCB. DigiKey/Mouser only for parts LCSC lacks. The "factory places only the XU316" fallback relies on JLCPCB/LCSC stocking it. LCSC lists the -C32 grade (C7397517). Check that at ordering time.
+- **Fab: JLCPCB (design proposal)**, using its standard impedance-controlled 4-layer stack-up for the 90 Ω USB pair. Its 4-layer design rules go into KiCad DRC **before** routing starts. The XU316 fan-out needs roughly 0.1 mm track/space and small vias. Builder: check whether plugged or filled via-in-pad is available and affordable for 4-layer. If not, fan the paddles out without via-in-pad.
+- **Prices for the $100 check: LCSC (design proposal)**, which pairs with JLCPCB. DigiKey/Mouser only for parts LCSC lacks. The "factory places only the XU316" fallback relies on JLCPCB/LCSC stocking it. LCSC lists the -C32 grade (C7397517). Check that at ordering time.
 - KiCad 10 (installed on the owner's PC). ERC and DRC must come back clean via `kicad-cli`, with DRC rules set to the chosen fab's 4-layer capabilities.
 - The owner reviews the layout in KiCad before ordering, especially the XU316 fan-out, the USB pair and the analog zone.
 - A priced BOM with in-stock part numbers and at least one alternate for the XU316 and the AK4619.
 
-## 12. Claude's calls (for the owner to check)
+## 12. Design proposals (for the owner to check)
 1. Unity gain, with +16 dBu clip in and out, and a resistor option for +22 dBu input.
 2. FDA input stage on the 3.3 V analog rail, to protect the ADC.
 3. ±5 V output rails from USB (filtered +5 V and an inverting charge pump).
